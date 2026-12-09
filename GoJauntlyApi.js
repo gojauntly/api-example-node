@@ -1,8 +1,7 @@
-const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
 
-const ALGORITHM = 'ES256';
+const ALGORITHM = 'HS256';
 const BASE_API = "https://connect.gojauntly.com";
 
 class HttpMethod {
@@ -13,24 +12,18 @@ class HttpMethod {
 class GoJauntlyApiError extends Error { }
 
 class GoJauntlyApi {
-    constructor(keyId, keyFile, issuerId) {
+    constructor(keyId, secret, issuerId) {
         this.token = null;
         this.tokenGenDate = null;
         this.exp = null;
         this.keyId = keyId;
-        this.keyFile = keyFile;
+        this.secret = secret;
         this.issuerId = issuerId;
         this.debug = false;
         this.generateToken(); // generate first token
     }
 
     generateToken() {
-        let key;
-        try {
-            key = fs.readFileSync(this.keyFile, 'utf8');
-        } catch (error) {
-            key = this.keyFile; // Use the key directly if file read fails
-        }
         this.tokenGenDate = new Date();
         const exp = Math.floor(this.tokenGenDate.getTime() / 1000) + 20 * 60;
         const payload = {
@@ -42,7 +35,7 @@ class GoJauntlyApi {
             kid: this.keyId,
             typ: 'JWT'
         };
-        this.token = jwt.sign(payload, key, { algorithm: ALGORITHM, header: headers });
+        this.token = jwt.sign(payload, this.secret, { algorithm: ALGORITHM, header: headers });
     }
 
     async apiCall(url, method, data = null) {

@@ -2,7 +2,7 @@ const GoJauntlyApi = require('./GoJauntlyApi');
 
 const client = new GoJauntlyApi(
     '[KEY ID]',
-    '[PEM FILE PATH]',
+    process.env.GOJAUNTLY_SECRET,
     '[ISSUER ID]'
 );
 
